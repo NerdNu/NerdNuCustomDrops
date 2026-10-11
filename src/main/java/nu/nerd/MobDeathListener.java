@@ -99,7 +99,6 @@ public class MobDeathListener implements Listener {
         event.getDrops().removeIf(item ->
                 item.getType() == Material.ZOMBIE_HEAD ||
                         item.getType() == Material.SKELETON_SKULL ||
-                        item.getType() == Material.WITHER_SKELETON_SKULL ||
                         item.getType() == Material.CREEPER_HEAD ||
                         item.getType() == Material.DRAGON_HEAD ||
                         item.getType() == Material.PIGLIN_HEAD
