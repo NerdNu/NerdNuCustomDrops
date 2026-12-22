@@ -48,7 +48,7 @@ public class EntityVariantUtils {
         } else if (entity instanceof Axolotl axolotl) {
             return axolotl.getVariant().toString().toLowerCase();
         } else if (entity instanceof Frog frog) {
-            return frog.getVariant().toString().toLowerCase();
+            return frog.getVariant().getKey().getKey(); // cold, temperate, warm
         } else if (entity instanceof Chicken chicken) {
             return chicken.getVariant().getKey().getKey(); // cold, temperate, warm
         } else if (entity instanceof Cow cow) {
