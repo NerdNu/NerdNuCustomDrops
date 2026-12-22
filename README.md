@@ -16,10 +16,16 @@ A Minecraft plugin for [Paper](https://papermc.io/) 1.21.8 that adds custom mob 
 
 ## 📦 Installation
 
-1. Download the latest `.jar` from [Releases]([https://github.com/Mats1300/NerdNuCustomDrops/releases]).
+1. Download the latest `.jar` from [Releases](https://github.com/NerdNu/NerdNuCustomDrops/releases).
 2. Drop it into your server’s `plugins` folder.
 3. Start your server to generate the config.
 4. Customize `plugins/NerdNuCustomDrops/config.yml` as needed.
+
+## Releasing
+
+To publish a release, increase the top-level `<version>` in `pom.xml` (for example, `1.0.10` to `1.0.11`) and merge or push the change to `master`. Use `major.minor.patch` format.
+
+GitHub Actions compares the project version before and after the push. If it increased, the workflow builds the plugin and publishes a GitHub release with a matching tag (for example, `v1.0.11`) and generated release notes.
 
 ## ⚙️ Configuration
 
