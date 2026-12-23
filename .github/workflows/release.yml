@@ -1,0 +1,71 @@
+name: Release plugin
+
+on:
+  push:
+    branches: [master]
+    paths: [pom.xml]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: github.event.created == false && github.event.deleted == false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          # The previous tip can be several commits behind the pushed commit.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check for a project version increase
+        id: bump
+        shell: python
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          import os
+          import re
+          import subprocess
+          import xml.etree.ElementTree as ET
+
+          def version_key(version):
+              if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version):
+                  raise SystemExit(f'Expected a major.minor.patch project version, got {version!r}')
+              return tuple(map(int, version.split('.')))
+
+          before = subprocess.check_output(['git', 'show', os.environ['BEFORE'] + ':pom.xml'])
+          previous = ET.fromstring(before).findtext('{*}version', '').strip()
+          current = ET.parse('pom.xml').findtext('{*}version', '').strip()
+          if version_key(current) > version_key(previous):
+              with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+                  print(f'version={current}', file=output)
+          else:
+              print('Project version did not increase. Skipping release.')
+
+      - uses: actions/setup-java@v5
+        if: steps.bump.outputs.version != ''
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build shaded JAR
+        if: steps.bump.outputs.version != ''
+        run: mvn -B --no-transfer-progress clean package
+
+      - name: Publish to GitHub Releases
+        if: steps.bump.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.bump.outputs.version }}
+          SERVER: Paper
+          MINECRAFT_VERSION: '26.2'
+        run: |
+          jar="NerdNuCustomDrops-${VERSION}-${SERVER}-${MINECRAFT_VERSION}.jar"
+          mv "target/NerdNuCustomDrops-${VERSION}.jar" "$jar"
+          gh release create "v${VERSION}" "$jar" \
+            --target "$GITHUB_SHA" \
+            --title "NerdNuCustomDrops ${VERSION} - ${SERVER} ${MINECRAFT_VERSION}" \
+            --generate-notes
